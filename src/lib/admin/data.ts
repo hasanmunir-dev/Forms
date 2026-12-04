@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import { subDays } from "date-fns";
 import type { RangeKey } from "./range";
 import { hasAnswerFilters, hasResponseFilters, type AdminFilters } from "./filters";
@@ -24,8 +25,14 @@ async function fetchAll<T>(build: (from: number, to: number) => Page<T>, pageSiz
   return out;
 }
 
-/** Wall-clock helper kept out of components so render stays pure. */
-export const nowMs = () => Date.now();
+/**
+ * Wall-clock helper kept out of components so render stays pure. `await io()` marks the read as
+ * request-time, which Cache Components requires before any Date.now() in a Server Component.
+ */
+export async function nowMs(): Promise<number> {
+  await io();
+  return Date.now();
+}
 
 export { parseRange, RANGES, type RangeKey } from "./range";
 const rangeStart = (r: RangeKey, now: number) => (r === "all" ? null : subDays(new Date(now), r === "7d" ? 7 : r === "30d" ? 30 : 90).toISOString());
@@ -62,7 +69,7 @@ export async function loadDataset(range: RangeKey, opts: LoadOpts = {}): Promise
   const withEvents = opts.events !== false;
   const withAnswers = opts.answers !== false;
   const sb = await supabaseServer();
-  const now = Date.now();
+  const now = await nowMs();
   const since = rangeStart(range, now);
   const settings = await loadSettings();
 

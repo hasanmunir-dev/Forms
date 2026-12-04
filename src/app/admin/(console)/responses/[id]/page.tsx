@@ -24,7 +24,7 @@ export default async function ResponseDetailPage({ params }: PageProps<"/admin/r
   if (!detail) notFound();
 
   const { response: r, answers, events, version, contact } = detail;
-  const status = effectiveStatus(r, nowMs(), settings.abandon_after_minutes * 60_000);
+  const status = effectiveStatus(r, await nowMs(), settings.abandon_after_minutes * 60_000);
   const timings = questionTimings(events).entries();
   const timingByQ = new Map([...timings].map(([q, m]) => [q, [...m.values()][0]]));
   const answerByQ = new Map(answers.map((a) => [a.key, a]));
