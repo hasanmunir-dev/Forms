@@ -6,7 +6,6 @@ import { PageHeader, StatCard } from "@/components/admin/ui";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { requireAdmin } from "@/lib/admin/auth";
 import { loadResponseDetail, loadSettings, nowMs } from "@/lib/admin/data";
 import { effectiveStatus, formatDuration, questionTimings } from "@/lib/analytics/compute";
@@ -48,48 +47,45 @@ export default async function ResponseDetailPage({ params }: PageProps<"/admin/r
         <StatCard label="Device" value={<span className="text-base capitalize">{r.device_category ?? "—"}</span>} hint={`${r.browser ?? "?"} · ${r.os ?? "?"} · ${r.referrer_source ?? "?"}`} />
       </div>
 
-      {questionnaire.sections.map((s) => {
-        const qs = questionnaire.questions.filter((q) => q.sectionId === s.id);
-        return (
-          <Card key={s.id}>
-            <CardHeader>
-              <CardTitle className="text-base">{s.title}</CardTitle>
-              <CardDescription>{s.description}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-10">#</TableHead>
-                    <TableHead>Question</TableHead>
-                    <TableHead>Answer</TableHead>
-                    <TableHead className="text-right">Active time</TableHead>
-                    <TableHead className="text-right">Changes</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
+      <Card className="gap-6 py-6">
+        <CardHeader>
+          <CardTitle className="text-2xl">Submitted answers</CardTitle>
+          <CardDescription className="text-base">The answers exactly as the participant saw them on the review screen.</CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-6">
+          {questionnaire.sections.map((s) => {
+            const qs = questionnaire.questions.filter((q) => q.sectionId === s.id);
+            if (!qs.length) return null;
+            return (
+              <section key={s.id} aria-labelledby={`review-${s.id}`} className="grid gap-3">
+                <h3 id={`review-${s.id}`} className="font-semibold text-primary">{s.title}</h3>
+                <ol className="grid gap-3">
                   {qs.map((q) => {
                     const a = answerByQ.get(q.id);
                     const t = timingByQ.get(q.id);
-                    const index = questionnaire.questions.indexOf(q) + 1;
+                    const n = questionnaire.questions.indexOf(q) + 1;
                     return (
-                      <TableRow key={q.id}>
-                        <TableCell className="tabular-nums text-muted-foreground">{index}</TableCell>
-                        <TableCell className="max-w-xs text-muted-foreground">{q.text}</TableCell>
-                        <TableCell className="max-w-md whitespace-pre-wrap break-words font-medium">
-                          {a ? (a.skipped ? <span className="font-normal italic text-muted-foreground">Skipped</span> : formatAnswer(q, a.value)) : <span className="font-normal italic text-muted-foreground">{t ? "Not answered" : "Not shown"}</span>}
-                        </TableCell>
-                        <TableCell className="text-right tabular-nums">{t ? formatDuration(t.active_ms) : "—"}</TableCell>
-                        <TableCell className="text-right tabular-nums">{a?.change_count ?? 0}</TableCell>
-                      </TableRow>
+                      <li key={q.id} className="grid gap-1 rounded-lg border p-3 sm:grid-cols-[1fr_auto] sm:items-start sm:gap-4">
+                        <div className="grid gap-1">
+                          <p className="text-sm text-muted-foreground">{n}. {q.text}</p>
+                          {a && !a.skipped ? (
+                            <p className="whitespace-pre-wrap break-words font-medium">{formatAnswer(q, a.value)}</p>
+                          ) : (
+                            <p className="italic text-muted-foreground">{a ? "Skipped" : t ? "Not answered" : "Not shown"}</p>
+                          )}
+                        </div>
+                        <p className="text-xs tabular-nums text-muted-foreground sm:text-right">
+                          {t ? formatDuration(t.active_ms) : "—"} · {a?.change_count ?? 0} changes
+                        </p>
+                      </li>
                     );
                   })}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-        );
-      })}
+                </ol>
+              </section>
+            );
+          })}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

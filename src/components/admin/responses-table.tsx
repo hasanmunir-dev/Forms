@@ -52,7 +52,7 @@ const STATUS_LABEL = { completed: "Completed", in_progress: "In progress", aband
 
 const columns = helper.columns([
   helper.accessor("id", { header: "Response ID", cell: (c) => <Link href={`/admin/responses/${c.row.original.id}`} className="font-mono text-xs underline-offset-4 hover:underline">{c.getValue().slice(0, 8)}</Link> }),
-  helper.accessor("name", { header: "Name", cell: (c) => <span className="font-medium">{c.getValue() || "—"}</span> }),
+  helper.accessor("name", { header: "Name", cell: (c) => <Link href={`/admin/responses/${c.row.original.id}`} className="font-medium underline-offset-4 hover:underline">{c.getValue() || "View response"}</Link> }),
   helper.accessor("email", { header: "Email", cell: (c) => <span className="break-all">{c.getValue() || "—"}</span> }),
   helper.accessor("started_at", { header: "Started at", cell: (c) => fmtDate(c.getValue()) }),
   helper.accessor((r) => r.completed_at ?? "", { id: "completed_at", header: "Completed at", cell: (c) => fmtDate(c.getValue() || null) }),
